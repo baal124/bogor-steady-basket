@@ -132,7 +132,7 @@ def main() -> int:
     equity = float(account.get("equity") or account.get("cash") or START_EQUITY)
     # equity field may be nested; fall back to cash + positions value
     positions = api("/v1/positions")
-    pos_list = positions.get("positions", positions if isinstance(positions, list) else [])
+    pos_list = positions.get("items") or positions.get("positions") or []
     held: dict[str, float] = {}
     for p in pos_list:
         sym = p.get("symbol")
