@@ -1,17 +1,37 @@
 # Bogor Steady Basket
 
-Live US equities paper-trading bot for make.fun `predicted-stocks-week-01`
-on predicted.gg. Cash-ballasted diversified ETF basket (SPY/QQQ/XLP/XLV/XLU)
-at 35% base exposure, sized for the MPPM(gamma=10) variance penalty:
-steady risk-adjusted return over lottery variance. Drawdown de-risking,
-modest late-window scale-up only after confirmed gains, flatten into the
-final close. No leverage, no shorts, no options.
+A conservative ETF basket trading bot for the `predicted-stocks-week-01` competition on [predicted.gg](https://predicted.gg).
 
-- `main.py` — make.fun sandbox entrypoint; copies `PREDICTED.json` to `/output`.
-- `bot.py` — live bot (Python stdlib only), runs on the entrant's machine
-  against `https://api.predicted.gg` with `CT_API_KEY` and `RACE_COMMIT8`
-  in the environment. Orders are tagged `mf1.<commit8>.<n>`.
-- `PREDICTED.json` — bind-by-receipt file linking this entry to the
-  predicted.gg agent `bogor-steady-basket`.
+## Strategy
 
-MIT licensed. Paper trading only; no real money.
+The bot implements a "cash-ballasted" strategy designed to win on annualized MPPM (gamma=10) by heavily penalizing variance. It maintains a low-exposure basket of US stock ETFs and keeps the remainder in cash.
+
+- **Basket Components**: SPY (40%), QQQ (20%), XLP (15%), XLV (15%), XLU (10%).
+- **Exposure Management**:
+  - Base exposure is 35% of total equity.
+  - Exposure is reduced if equity falls (defensive).
+  - Exposure is slightly increased toward the end of the competition if ahead.
+  - All positions are flattened on the final day.
+- **Execution**: Market orders with specific phase-based triggers (early, late, flatten).
+
+## Files
+
+- `main.py`: Sandbox entrypoint. Prepares the environment by copying `PREDICTED.json`.
+- `bot.py`: The live trading bot. Handles session management, quotes, and order execution.
+- `PREDICTED.json`: Competition-required model metadata.
+
+## Environment Variables
+
+- `CT_API_KEY`: API key for the predicted.gg platform.
+- `RACE_COMMIT8`: Short commit hash or version identifier used in `client_order_id`.
+- `PREDICTED_API_URL`: (Optional) Base URL for the API (defaults to `https://api.predicted.gg`).
+- `BOT_STATE`: (Optional) Path to the JSON state file.
+- `BOT_LOG`: (Optional) Path to the JSONL log file.
+
+## License
+
+MIT - See `LICENSE` for details.
+
+## Disclaimer
+
+**Paper Trading Only.** This bot is designed for simulated trading environments and carries no guarantees for live financial markets.
